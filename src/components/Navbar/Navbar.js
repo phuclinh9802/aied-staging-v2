@@ -1,18 +1,16 @@
 import "./Navbar.css";
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { connect } from "react-redux";
 import { logOut } from "../../redux/actions/userActions";
-import { useState } from "react";
 import { trackLogout } from "../../utils/trackLogout";
 
 function Navbar({ user, role, logOut }) {
   const [isActive, setActive] = useState(false);
+
   const toggleDropdown = () => {
     setActive(!isActive);
   };
-
-  console.log(role);
 
   const handleLogout = () => {
     const userId = localStorage.getItem("userID");
@@ -25,6 +23,8 @@ function Navbar({ user, role, logOut }) {
   return (
     <div className="navbar-section">
       <div className="navbar-nav">
+
+        {/* LOGO */}
         <div className="navbar-item navbar-logo">
           <img
             className="uno-logo"
@@ -34,27 +34,37 @@ function Navbar({ user, role, logOut }) {
             alt="uno logo"
           />
         </div>
+
+        {/* LINKS */}
         <div className="navbar-items">
-          <div
-            className="navbar-item"
-            style={{ borderLeft: " 1px solid #555" }}
-          >
+
+          {/* HOME always visible */}
+          <div className="navbar-item" style={{ borderLeft: "1px solid #555" }}>
             <Link to="/">Home</Link>
           </div>
-          <div className="navbar-item">
-            <Link to="/dashboard">Dashboard</Link>
-          </div>
+
+          {/* DASHBOARD only visible if user is logged in */}
+          {user && (
+            <div className="navbar-item">
+              <Link to="/dashboard">Dashboard</Link>
+            </div>
+          )}
+
+          {/* PLAYGROUND always visible */}
           <div className="navbar-item">
             <Link to="/playground">Playground</Link>
           </div>
-          {user ?(<>
-            <div className="navbar-item">
-  <Link to={`/student-details/${localStorage.getItem('userID')}`}>
-    My Progress
-  </Link>
-</div></>):null}
-         
 
+          {/* MY PROGRESS only visible if user logged in */}
+          {user && (
+            <div className="navbar-item">
+              <Link to={`/student-details/${localStorage.getItem("userID")}`}>
+                My Progress
+              </Link>
+            </div>
+          )}
+
+          {/* LOGIN / USER DROPDOWN */}
           <div className="navbar-item">
             {user ? (
               <>
@@ -68,20 +78,19 @@ function Navbar({ user, role, logOut }) {
                     <path d="M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z" />
                   </svg>
                 </a>
+
                 <div
-                  class="dropdown-container"
+                  className="dropdown-container"
                   style={{ display: isActive ? "block" : "none" }}
                 >
                   {localStorage.getItem("role") === '"teacher"' && (
                     <div className="navbar-item-manage-student">
-                      <Link
-                        to="/manage-students"
-                        className="navbar-manage-student"
-                      >
+                      <Link to="/manage-students" className="navbar-manage-student">
                         Manage Students
                       </Link>
                     </div>
                   )}
+
                   <div className="navbar-item-logout">
                     <a className="navbar-logout" onClick={handleLogout}>
                       Logout
@@ -93,8 +102,8 @@ function Navbar({ user, role, logOut }) {
               <Link to="/login">Login</Link>
             )}
           </div>
+
         </div>
-        {/* <div className="navbar-signin"></div> */}
       </div>
     </div>
   );
